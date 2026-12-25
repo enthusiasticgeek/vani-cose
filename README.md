@@ -90,7 +90,7 @@ one (as SUIT uses), and an untagged ES256 one with external AAD and
 unsorted protected labels. The expected Sig_structures are encoded
 independently with cbor2 and confirmed by verifying pycose's signatures
 over them with the `cryptography` package. The encoder must reproduce
-pycose's message byte for byte. 15 malformed messages must each be
+pycose's message byte for byte. 14 malformed messages must each be
 refused with the right error.
 
 ## License
