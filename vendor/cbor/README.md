@@ -51,7 +51,9 @@ let _ = cbor_skip(mut ref st, doc);                // skip the whole value
 ```
 
 Token values: `cbor_tok_u64` (integers, counts, tags, simple values),
-`cbor_tok_off` / `cbor_tok_len` (strings, as a range of `doc`), and
+`cbor_tok_off` / `cbor_tok_len` (strings, as a range of `doc`),
+`cbor_tok_head` (0.2.0: where the token's encoding starts, so a string's
+whole encoding is `doc[cbor_tok_head .. cbor_tok_off + cbor_tok_len)`), and
 `cbor_tok_f64_bits` (floats, widened exactly). `CBOR_END` comes once the
 top-level item is complete. `CBOR_ERROR` is sticky, and `cbor_error` gives
 the reason.

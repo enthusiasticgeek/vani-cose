@@ -337,6 +337,15 @@ fn cbor_set_lenient(st: mut ref [u8]) -> i64 {
 #[bounded_stack(bytes = 112)]
 #[wcet(cycles = 92)]
 fn cbor_lenient(st: ref [u8]) -> bool { return cb_ld(st, CB_LENIENT) == (1 as u32); }
+// 0.2.0: the offset in doc where the last token's head starts (its initial
+// byte). With cbor_tok_off / cbor_tok_len a string's whole encoding is
+// doc[cbor_tok_head .. cbor_tok_off + cbor_tok_len) -- what SUIT digests
+// (the bstr-wrapped manifest, head included) and COSE-style signatures
+// over embedded items cover. Meaningless after CBOR_END / CBOR_ERROR.
+const CB_HEAD: u64 = 428;
+#[bounded_stack(bytes = 116)]
+#[wcet(cycles = 86)]
+fn cbor_tok_head(st: ref [u8]) -> u64 { return cb_ld(st, CB_HEAD) as u64; }
 #[bounded_stack(bytes = 116)]
 #[wcet(cycles = 87)]
 fn cbor_depth(st: ref [u8]) -> u64 { return cb_ld(st, 4) as u64; }
@@ -434,6 +443,7 @@ fn cbor_next(st: mut ref [u8], doc: ref [u8]) -> i64 {
     let lv: u64 = cb_lv(d - 1);
     if (cb_ld(st, lv + 4) == (1 as u32)) && (cb_ld(st, lv + 8) == (0 as u32)) { let _ = cb_st(st, lv + 12, p as u32); }
   }
+  let _ = cb_st(st, CB_HEAD, p as u32);              // where this token's head starts (cbor_tok_head)
   let ib: u32 = doc[p] as u32;
   let major: u32 = ib >> (5 as u32);
   let ai: u32 = ib & (0x1F as u32);
